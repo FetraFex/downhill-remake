@@ -60,10 +60,12 @@ grip_l_name = "HandGrip_R"     ← NOTE: swapped! The rider instance is rotated 
 grip_r_name = "HandGrip_L"        so the rider's LEFT hand reaches the bike's RIGHT grip.
 ```
 
-> **Current working tree:** `spine_bones` was cleared on the Rider instance, so
-> `rider_rig.gd` warns *"spine_bones is empty, the torso cannot lean"* — the torso lean
-> (`_apply_lean`) needs `spine_bones = ["Spine", "Chest", "UpperChest"]` filled back in
-> (it was present in the committed version). `hips_offset = (0, 0.1, 0)` is set instead.
+> **Note on `spine_bones`:** the field is currently *cleared* on the Rider instance.
+> `rider_rig.gd` handles this: if `spine_bones` is empty it falls back to the bones
+> `Spine`, `Chest`, `UpperChest` (whichever exist) and prints
+> `[RiderRig] spine_bones was empty, using: …`. Without any spine bones the torso stays
+> upright and the hands cannot reach the bar. `hips_offset = (0, 0.1, 0)` is also set on
+> the instance (used only when **Auto Pose** is off).
 
 ## `bike.tscn`
 

@@ -95,10 +95,34 @@ Unshaded, no-depth-test spheres drawn as children of the markers:
 | **Red** | IK targets (where wrists/ankles should go) |
 | **Blue** | Pole targets (elbow/knee direction) |
 
+### Head and grip (added after the "hands fall short" fix)
+
+- **Spine fallback**: if `spine_bones` is empty at startup, the script fills it with
+  `Spine`, `Chest`, `UpperChest` (whichever exist) — an empty spine meant an upright
+  torso and arms stretching straight, stopping ~20 cm short of the bar.
+- **Head** (`Head` group): after the torso leans, the neck bones turn back by
+  `lean · head_compensation` (default 0.75, `neck_bones = ["Neck", "Head"]`) so the rider
+  looks down the trail instead of at his front wheel.
+- **Hand orientation** (`Grip` group): with `auto_hand_orientation = true` the target
+  hand basis is derived from the **finger bones** measured at rest
+  (`_setup_grip` builds a `[fingers, palm normal, third axis]` frame from
+  Index/Middle/Little proximal positions) — knuckles forward and `wrist_pitch_deg`
+  (25°) down, palm on top of the bar, offset by `palm_thickness` (25 mm). This replaces
+  the old fixed `hand_*_pose_deg` angles, which assumed arms hanging down while the
+  character rests in a T-pose. If finger bones are missing it falls back to
+  `hand_l/r_pose_deg` with a warning.
+- **Finger curl** (`_curl_hand`, after the arm IK each frame): fingers close around the
+  bar with per-joint angles `finger_curl_deg` (proximal/intermediate/distal =
+  55/70/45°) and the thumb with `thumb_curl_deg` (25/25/20°).
+
 ## Exported groups (summary)
 
 - **Bike anchors**: `seat_name`, `grip_l_name`, `grip_r_name`, `pedal_l_name`, `pedal_r_name`.
-- **Rider bones**: `hips_bone`, `spine_bones[]` (lowest→highest), 4× (upper, lower, end).
+- **Rider bones**: `hips_bone`, `spine_bones[]` (lowest→highest; auto-filled if empty),
+  4× (upper, lower, end).
+- **Head**: `neck_bones`, `head_compensation`.
+- **Grip**: `auto_hand_orientation`, `wrist_pitch_deg`, `palm_thickness`,
+  `finger_curl_deg`, `thumb_curl_deg`.
 - **Automatic pose settings**: `auto_pose`, `elbow_extension`, `knee_extension`.
 - **Seated/standing ranges**: search boxes + preferred values for each pose.
 - **Blending**: `standing_amount`, `auto_standing`, `standing_blend_speed`,
@@ -108,6 +132,16 @@ Unshaded, no-depth-test spheres drawn as children of the markers:
   `hand_l/r_pose_deg`, `foot_l/r_pose_deg`.
 - **Poles**: offsets + `pole_names`.
 - **Options**: `reset_pose_each_frame`, `show_markers`, `print_report`.
+
+## Tuning table (grip/lean problems and what to change)
+
+| What you see | Change |
+|---|---|
+| Fingers go through the bar or don't close | `finger_curl_deg` (and `thumb_curl_deg`) |
+| Bar sits inside or below the palm | `palm_thickness`, `grip_hand_factor` |
+| Wrists look bent | `wrist_pitch_deg` |
+| Too upright or too hunched | `seated_preferred_lean_deg` (try 40–55) |
+| Hands still short of the bar | Check the log: `Out of reach: arms N mm` should be 0; then widen `seated_hips_fore_range` / `seated_lean_range_deg` or check arm vs. bike reach |
 
 ## Console reports
 
